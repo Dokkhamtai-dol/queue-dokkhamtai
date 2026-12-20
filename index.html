@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>สถานะคิว (Real-time) - สำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้</title>
+  <title>สถานะคิวปัจจุบัน - สำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #f4f7f5;
@@ -18,7 +17,7 @@
     }
     * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; }
 
     /* กล่องประกาศ/แจ้งเตือนด้านบนสุด */
     .announce-banner {
@@ -36,9 +35,9 @@
     }
 
     /* ส่วนหัวเว็บ */
-    .header { text-align: center; margin-bottom: 16px; }
-    .logo { width: 68px; height: 68px; object-fit: contain; margin-bottom: 6px; }
-    .header h1 { margin: 0; font-size: 1.5rem; color: var(--green-dark); font-weight: 700; }
+    .header { text-align: center; margin-bottom: 18px; }
+    .logo { width: 72px; height: 72px; object-fit: contain; margin-bottom: 6px; }
+    .header h1 { margin: 0; font-size: 1.55rem; color: var(--green-dark); font-weight: 700; }
     .header p { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
@@ -49,15 +48,15 @@
     .badge.medium { background: #fef9c3; color: #854d0e; border-color: #fde047; }
     .badge.high   { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
-    /* การ์ดสรุป 2 ใบใหญ่ (ซ่อนความถี่แล้ว) */
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    /* การ์ดสรุป 2 ใบใหญ่ */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; text-align: center;
+      border-radius: 14px; padding: 18px 16px; text-align: center;
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     }
     .card h2 { margin: 0 0 6px; font-size: 0.92rem; color: var(--muted); font-weight: 500; }
-    .big-num { font-size: 2.2rem; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .big-num { font-size: 2.4rem; font-weight: 700; color: var(--text); line-height: 1.1; }
     .sub-text { margin-top: 4px; font-size: 0.85rem; color: var(--muted); }
 
     /* หัวข้อช่องบริการ */
@@ -68,42 +67,29 @@
     }
 
     /* การ์ดช่องบริการ 1-4 */
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
     .counter-card {
       background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--green);
-      border-radius: 12px; padding: 14px 10px; text-align: center;
+      border-radius: 12px; padding: 16px 10px; text-align: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
-    .counter-card .c-title { font-size: 0.88rem; color: var(--green-dark); font-weight: 600; }
-    .counter-card .c-num { font-size: 1.65rem; font-weight: 700; margin: 6px 0; color: var(--text); }
+    .counter-card .c-title { font-size: 0.9rem; color: var(--green-dark); font-weight: 600; }
+    .counter-card .c-num { font-size: 1.8rem; font-weight: 700; margin: 6px 0; color: var(--text); }
     .counter-card .c-count { font-size: 0.8rem; color: var(--muted); }
     .counter-card.closed { background: #fef2f2; border-top-color: #ef4444; border-color: #fecaca; }
     .counter-card.closed .c-title { color: #b91c1c; }
-    .counter-card.closed .c-num { color: #dc2626; font-size: 1.45rem; }
+    .counter-card.closed .c-num { color: #dc2626; font-size: 1.5rem; }
     .counter-card.closed .c-count { color: #dc2626; }
-
-    /* กราฟ */
-    .charts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .chart-box h3 { margin: 0 0 10px; font-size: 0.95rem; font-weight: 600; }
-    .chart-wrap { position: relative; height: 220px; }
-
-    /* ตารางประวัติคิว */
-    .table-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; overflow-x: auto; }
-    .table-box h3 { margin: 0 0 10px; font-size: 0.95rem; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #f1f5f9; }
-    th { background: #f8fafc; color: var(--muted); font-weight: 600; }
 
     /* ปุ่มอำนวยความสะดวก 3 ปุ่มด้านล่างสุด */
     .quick-links {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      margin-top: 16px; margin-bottom: 12px;
+      margin-top: 8px; margin-bottom: 12px;
     }
     .quick-btn {
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 12px 10px; border-radius: 12px; text-decoration: none;
-      font-size: 0.88rem; font-weight: 600; text-align: center;
+      padding: 13px 10px; border-radius: 12px; text-decoration: none;
+      font-size: 0.9rem; font-weight: 600; text-align: center;
       transition: transform 0.1s;
     }
     .quick-btn:active { transform: scale(0.98); }
@@ -114,7 +100,6 @@
     /* ปรับสำหรับหน้าจอมือถือ */
     @media (max-width: 768px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .charts { grid-template-columns: 1fr; }
       .quick-links { grid-template-columns: 1fr; }
     }
   </style>
@@ -133,7 +118,7 @@
       <div id="densityBadge" class="badge low">🟢 ความหนาแน่น: น้อย (โล่ง)</div>
     </div>
 
-    <!-- การ์ดสรุป 2 ใบ (ตัดกล่องความถี่ออกจากหน้าประชาชนแล้ว) -->
+    <!-- การ์ดสรุป 2 ใบ -->
     <div class="grid-2">
       <div class="card">
         <h2>คิวล่าสุดที่ถูกเรียก</h2>
@@ -145,44 +130,17 @@
         <div class="big-num" id="totalQ">0</div>
         <div class="sub-text" id="splitQ">ออนไลน์: 0 | หน้างาน: 0</div>
       </div>
-      <!-- ซ่อนไว้เพื่อให้ JS ยังคำนวณป้ายความหนาแน่นได้ตามปกติ -->
-      <span id="rateQ" style="display:none;">0</span>
     </div>
 
     <!-- หัวข้อช่องบริการ -->
     <h3 class="section-title">ช่องบริการ</h3>
     <div class="grid-4" id="countersGrid"></div>
 
-    <!-- กราฟ -->
-    <div class="charts">
-      <div class="chart-box">
-        <h3>📊 ความหนาแน่นคิวแยกตามชั่วโมง (วันนี้)</h3>
-        <div class="chart-wrap"><canvas id="hourChart"></canvas></div>
-      </div>
-      <div class="chart-box">
-        <h3>🍩 สัดส่วนคิวแต่ละช่องบริการ</h3>
-        <div class="chart-wrap"><canvas id="counterChart"></canvas></div>
-      </div>
-    </div>
-
-    <!-- ตารางประวัติคิวล่าสุด -->
-    <div class="table-box">
-      <h3>🕒 ประวัติคิวล่าสุด (10 รายการ)</h3>
-      <table>
-        <thead>
-          <tr><th>วัน / เวลา</th><th>ลำดับคิว</th><th>ช่องบริการ</th><th>ประเภท</th></tr>
-        </thead>
-        <tbody id="historyBody">
-          <tr><td colspan="4" style="text-align:center; color:#94a3b8;">ยังไม่มีข้อมูลคิววันนี้</td></tr>
-        </tbody>
-      </table>
-    </div>
-
     <!-- ปุ่มอำนวยความสะดวก 3 ปุ่มด้านล่างสุด -->
     <div class="quick-links">
       <!-- 1. เปลี่ยน 054XXXXXX เป็นเบอร์โทรศัพท์สำนักงานจริง -->
       <a href="tel:054491481" class="quick-btn btn-phone">📞 ติดต่อสำนักงาน</a>
-      <!-- 2. เปลี่ยนลิงก์ Google Maps เป็นพิกัดสำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้ -->
+      <!-- 2. ลิงก์นำทาง Google Maps -->
       <a href="https://www.google.com/maps/place/%E0%B8%AA%E0%B8%B3%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%B0%E0%B9%80%E0%B8%A2%E0%B8%B2+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%94%E0%B8%AD%E0%B8%81%E0%B8%84%E0%B8%B3%E0%B9%83%E0%B8%95%E0%B9%89/@19.1621103,99.9935102,20.24z/data=!4m6!3m5!1s0x30d82c26f745630f:0xdd6c7da299ec32!8m2!3d19.1621198!4d99.9934816!16s%2Fg%2F1hc86bms6?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="quick-btn btn-maps">📍 นำทาง (Google Maps)</a>
       <!-- 3. ลิงก์จองคิวออนไลน์ (e-QLands) -->
       <a href="https://eqlands.dol.go.th" target="_blank" class="quick-btn btn-queue">📅 จองคิวออนไลน์ (e-QLands Plus)</a>
@@ -196,38 +154,13 @@
     // ข้อความประกาศสำรอง (จะแสดงเฉพาะกรณียังไม่ได้ตั้งค่าประกาศจากหน้าเจ้าหน้าที่)
     const DEFAULT_ANNOUNCEMENT = "";
 
-    let hourChart, counterChart;
-
-    function initCharts() {
-      hourChart = new Chart(document.getElementById("hourChart"), {
-        type: "bar",
-        data: {
-          labels: ["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
-          datasets: [{ label: "จำนวนคิว", data: Array(9).fill(0), backgroundColor: "#16a34a", borderRadius: 6 }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-        }
-      });
-
-      counterChart = new Chart(document.getElementById("counterChart"), {
-        type: "doughnut",
-        data: {
-          labels: ["ช่อง 1", "ช่อง 2", "ช่อง 3", "ช่อง 4"],
-          datasets: [{ data: [0,0,0,0], backgroundColor: ["#22c55e","#3b82f6","#eab308","#a855f7"] }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
-      });
-    }
-
     function updateDashboard(records, disabledMap) {
       const now = Date.now();
       const oneHourAgo = now - (60 * 60 * 1000);
       document.getElementById("lastUpdate").textContent =
         "อัปเดตล่าสุด: " + new Date().toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "medium" });
 
+      // เรียงคิวจากใหม่สุดไปเก่าสุด
       const sorted = [...records].sort((a, b) => b.timestamp - a.timestamp);
       const latest = sorted[0];
 
@@ -240,22 +173,19 @@
       document.getElementById("totalQ").textContent = total;
       document.getElementById("splitQ").textContent = `ออนไลน์: ${online} | หน้างาน: ${normal}`;
 
-      // คำนวณความถี่ 60 นาทีล่าสุดเพื่อเปลี่ยนสีป้ายสถานะ
+      // คำนวณความถี่ 60 นาทีล่าสุดเพื่อเปลี่ยนสีป้ายสถานะความหนาแน่น (เกณฑ์ 4 ช่องบริการ: 0-8 / 9-16 / 17+)
       const rate = records.filter(r => r.timestamp >= oneHourAgo).length;
-      document.getElementById("rateQ").textContent = rate;
       const badge = document.getElementById("densityBadge");
-      if (rate <= 10)      { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
-      else if (rate <= 25) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
+      if (rate <= 10)       { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
+      else if (rate <= 20) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
       else                 { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
 
       // สร้างการ์ดช่องบริการ 1-4
       const cGrid = document.getElementById("countersGrid");
-      const cCounts = [0, 0, 0, 0];
       cGrid.innerHTML = "";
       for (let i = 1; i <= 4; i++) {
         const key = String(i);
         const cRows = sorted.filter(r => String(r.counterNo) === key);
-        cCounts[i - 1] = cRows.length;
         const isClosed = Object.prototype.hasOwnProperty.call(disabledMap || {}, key);
         const reason = isClosed ? (disabledMap[key] || "งดให้บริการชั่วคราว") : "";
 
@@ -265,34 +195,6 @@
           ? `<div class="c-title">ช่องบริการ ${i}</div><div class="c-num">ปิด</div><div class="c-count">${reason}</div>`
           : `<div class="c-title">ช่องบริการ ${i}</div><div class="c-num">${cRows[0] ? cRows[0].queueNo : "-"}</div><div class="c-count">สะสมวันนี้: ${cRows.length} คิว</div>`;
         cGrid.appendChild(div);
-      }
-
-      // อัปเดตกราฟรายชั่วโมง
-      const hourCounts = Array(9).fill(0);
-      records.forEach(r => {
-        const h = parseInt(String(r.time || "").split(":")[0], 10);
-        if (h >= 8 && h <= 16) hourCounts[h - 8]++;
-      });
-      hourChart.data.datasets[0].data = hourCounts;
-      hourChart.update();
-
-      // อัปเดตกราฟโดนัท
-      counterChart.data.datasets[0].data = cCounts;
-      counterChart.update();
-
-      // อัปเดตตารางประวัติ 10 รายการล่าสุด
-      const tbody = document.getElementById("historyBody");
-      if (sorted.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">ยังไม่มีข้อมูลคิววันนี้</td></tr>`;
-      } else {
-        tbody.innerHTML = sorted.slice(0, 10).map(r => `
-          <tr>
-            <td>${r.date} ${r.time}</td>
-            <td><strong>${r.queueNo}</strong></td>
-            <td>ช่อง ${r.counterNo}</td>
-            <td>${String(r.queueNo).toUpperCase().startsWith("Z") ? "ออนไลน์" : "หน้างาน"}</td>
-          </tr>
-        `).join("");
       }
     }
 
@@ -317,7 +219,6 @@
         .catch(err => console.error("โหลดข้อมูลไม่สำเร็จ:", err));
     }
 
-    initCharts();
     loadQueueData();
     setInterval(loadQueueData, 5000); // ดึงข้อมูลอัตโนมัติทุก 5 วินาที
   </script>
