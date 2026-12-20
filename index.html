@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"> <!-- ตั้งค่าภาษาให้รองรับตัวอักษรภาษาไทยไม่ให้เป็นภาษาต่างดาว -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- ทำให้หน้าเว็บย่อ-ขยายพอดีจอมือถืออัตโนมัติ -->
+  <title>สถานะความหนาแน่นคิว - สำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้</title> <!-- ชื่อที่แสดงบนแท็บเบราว์เซอร์ -->
+  
+  <!-- ดึงฟอนต์ภาษาไทย "Prompt" จาก Google Fonts มาใช้ (เปลี่ยนชื่อเป็น Sarabun หรือ Kanit ได้) -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- ดึงไลบรารี Chart.js สำหรับวาดกราฟแท่งและกราฟโดนัท (ห้ามลบ) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* ================= ส่วนที่ 1: ตกแต่งหน้าตา (CSS) ================= */
+    
+    /* ตั้งค่าพื้นฐานของทั้งหน้าเว็บ */
+    body {
+      font-family: 'Prompt', sans-serif; /* ฟอนต์ที่ใช้ทั้งหน้าเว็บ */
+      background: #f4f7f5;               /* สีพื้นหลังทั้งหน้า (ขาวอมเขียวอ่อน สบายตา) */
+      color: #1e293b;                    /* สีตัวอักษรหลัก (เทาเข้ม) */
+      margin: 0;                         /* ลบขอบว่างรอบจอ */
+      padding: 15px;                     /* เว้นระยะห่างจากขอบจอเข้ามา 15px */
+    }
+
+    /* กล่องครอบเนื้อหาทั้งหมดให้อยู่กึ่งกลางจอ */
+    .container {
+      max-width: 960px;                  /* ความกว้างสูงสุดของหน้าเว็บ (ปรับเลขเยอะขึ้นจะกว้างขึ้น) */
+      margin: 0 auto;                    /* จัดให้อยู่ตรงกลางหน้าจอ */
+    }
+
+    /* ส่วนหัวด้านบนสุด (โลโก้ + ชื่อสำนักงาน) */
+    .header {
+      text-align: center;                /* จัดข้อความกึ่งกลาง */
+      padding-bottom: 14px;              /* เว้นระยะด้านล่างก่อนถึงเส้นคั่น */
+      border-bottom: 1px solid #cbd5e1;  /* เส้นคั่นบาง ๆ ด้านล่างส่วนหัว */
+      margin-bottom: 16px;               /* เว้นระยะห่างจากกล่องคิวด้านล่าง */
+    }
+
+    /* ขนาดและเงาของรูปโลโก้ */
+    .logo-img {
+      width: 85px;                       /* ความกว้างโลโก้ (เพิ่ม/ลดขนาดได้ที่นี่) */
+      height: auto;                      /* ความสูงปรับตามสัดส่วนรูปอัตโนมัติ */
+      margin-bottom: 8px;                /* เว้นระยะห่างใต้โลโก้ */
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); /* เงาบาง ๆ ใต้โลโก้ */
+    }
+
+    /* หัวข้อใหญ่ "ความหนาแน่นคิว (Real-time)" */
+    .header h1 {
+      margin: 0;                         /* ลบช่องว่างรอบตัวหนังสือ */
+      font-size: 1.4rem;                 /* ขนาดตัวหนังสือหัวข้อใหญ่ */
+      color: #15803d;                    /* สีเขียวเข้มกรมที่ดิน */
+    }
+
+    /* ข้อความรอง "สำนักงานที่ดินจังหวัดพะเยา..." */
+    .sub {
+      color: #475569;                    /* สีเทากลาง */
+      font-size: 0.9rem;                 /* ขนาดตัวหนังสือ */
+      margin-top: 4px;                   /* เว้นระยะห่างจากหัวข้อใหญ่ */
+    }
+
+    /* ป้ายวงรีแสดงสถานะความหนาแน่น (น้อย/ปานกลาง/มาก) */
+    .badge {
+      display: inline-block;             /* ให้ป้ายขนาดพอดีข้อความ */
+      margin-top: 12px;                  /* เว้นระยะห่างด้านบน */
+      padding: 10px 24px;                /* พื้นที่ว่างด้านในป้าย (บน-ล่าง 10px, ซ้าย-ขวา 24px) */
+      border-radius: 30px;               /* ความโค้งมนของขอบป้าย (ยิ่งเยอะยิ่งมน) */
+      font-size: 1.1rem;                 /* ขนาดตัวอักษรในป้าย */
+      font-weight: 600;                  /* ความหนาของตัวอักษร */
+    }
+    .low    { background: #dcfce7; color: #15803d; border: 1px solid #86efac; } /* สีป้ายตอนคนน้อย (เขียว) */
+    .medium { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; } /* สีป้ายตอนปานกลาง (เหลือง) */
+    .high   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; } /* สีป้ายตอนคนแน่น (แดง) */
+
+    /* การจัดเรียงกล่องเป็นแถว (Grid) */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; } /* แถว 3 กล่องบน */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; } /* แถว 4 ช่องบริการ */
+    .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 16px; } /* แถวกราฟแท่ง 2 ส่วน + โดนัท 1 ส่วน */
+    @media (max-width: 720px) { .charts-grid { grid-template-columns: 1fr; } } /* ถ้าเปิดในมือถือ ให้กราฟเรียงซ้อนลงมาแนวตั้ง */
+
+    /* สไตล์ของการ์ดตัวเลขทุกใบ */
+    .card {
+      background: #ffffff;               /* สีพื้นหลังการ์ด (สีขาว) */
+      border: 1px solid #e2e8f0;         /* เส้นขอบการ์ดบาง ๆ */
+      border-radius: 14px;               /* ความโค้งมนของมุมการ์ด */
+      padding: 14px;                     /* ระยะห่างข้อความจากขอบการ์ด */
+      text-align: center;                /* จัดข้อความกึ่งกลางการ์ด */
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); /* เงานุ่ม ๆ ใต้การ์ด */
+      transition: opacity 0.2s;          /* เอฟเฟกต์จางนุ่มนวลเวลาปิดช่อง */
+    }
+    .card h2 {
+      font-size: 0.88rem;                /* ขนาดหัวข้อเล็กในการ์ด */
+      color: #64748b;                    /* สีเทาอ่อน */
+      margin: 0 0 6px 0;                 /* เว้นระยะด้านล่างหัวข้อ */
+      font-weight: 500;                  /* ความหนาตัวอักษร */
+    }
+    .big-num {
+      font-size: 2.2rem;                 /* ขนาดตัวเลขคิวใหญ่ */
+      font-weight: 700;                  /* ตัวหนาพิเศษ */
+      color: #0f172a;                    /* สีดำอมน้ำเงินเข้ม */
+    }
+
+    /* แถบสีเขียวด้านบนของการ์ดช่องบริการ 1-4 */
+    .counter-card {
+      border-top: 4px solid #16a34a;     /* ความหนาและสีเส้นขอบด้านบน */
+    }
+
+    /* กล่องครอบกราฟและตารางประวัติ */
+    .panel {
+      background: #ffffff;               /* สีพื้นหลังกล่อง */
+      border: 1px solid #e2e8f0;         /* เส้นขอบกล่อง */
+      border-radius: 14px;               /* ความโค้งมน */
+      padding: 14px;                     /* ระยะห่างด้านใน */
+      margin-bottom: 16px;               /* ระยะห่างจากกล่องถัดไป */
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); /* เงาใต้กล่อง */
+    }
+    .panel h3 {
+      margin: 0 0 10px 0;                /* ระยะห่างหัวข้อกราฟ/ตาราง */
+      font-size: 0.95rem;                /* ขนาดหัวข้อ */
+      color: #1e293b;                    /* สีตัวหนังสือ */
+    }
+    .chart-box {
+      position: relative;                /* บังคับให้กราฟอยู่ในกรอบ */
+      height: 220px;                     /* ความสูงของกราฟ (ปรับเพิ่ม/ลดได้) */
+    }
+
+    /* สไตล์ของตารางประวัติคิวล่าสุด */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+    th { color: #475569; font-weight: 600; background: #f8fafc; } /* สีพื้นหลังหัวตาราง */
+    td { color: #334155; }                                        /* สีตัวหนังสือข้อมูลในตาราง */
+  </style>
+</head>
+<body>
+
+<!-- ================= ส่วนที่ 2: โครงสร้างหน้าเว็บ (HTML) ================= -->
+<div class="container">
+  <!-- ส่วนหัว -->
+  <div class="header">
+    <img src="logo.png" alt="โลโก้กรมที่ดิน" class="logo-img"> <!-- เปลี่ยนชื่อไฟล์รูปโลโก้ได้ที่ src="..." -->
+    <h1>ความหนาแน่นคิว (Real-time)</h1>
+    <div class="sub">
+      สำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้<br>
+      อัปเดตล่าสุด: <span id="lastUpdate">-</span> <!-- id="lastUpdate" ห้ามลบ ใช้แสดงเวลาอัปเดต -->
+    </div>
+    <div id="densityBadge" class="badge low">กำลังโหลดข้อมูล...</div> <!-- ป้ายสถานะสีเขียว/เหลือง/แดง -->
+  </div>
+
+  <!-- การ์ดสรุปตัวเลข 3 กล่องบน -->
+  <div class="grid-3">
+    <div class="card">
+      <h2>คิวล่าสุดที่ถูกเรียก</h2>
+      <div class="big-num" id="latestQ">-</div>
+      <div id="latestC" style="color:#64748b; font-size:0.88rem;">ช่อง -</div>
+    </div>
+    <div class="card">
+      <h2>จำนวนคิวสะสมวันนี้</h2>
+      <div class="big-num" id="totalQ">0</div>
+      <div id="splitQ" style="color:#64748b; font-size:0.85rem;">Z: 0 | ปกติ: 0</div>
+    </div>
+    <div class="card">
+      <h2>ความถี่ (60 นาทีล่าสุด)</h2>
+      <div class="big-num" id="rateQ">0</div>
+      <div style="color:#64748b; font-size:0.85rem;">คิว / ชั่วโมง</div>
+    </div>
+  </div>
+
+  <!-- พื้นที่สำหรับสร้างการ์ดช่องบริการ 1-4 อัตโนมัติ -->
+  <div class="grid-4" id="countersGrid"></div>
+
+  <!-- พื้นที่กราฟคู่กัน 2 อัน -->
+  <div class="charts-grid">
+    <div class="panel" style="margin-bottom:0;">
+      <h3>📊 ความหนาแน่นคิวแยกตามชั่วโมง (วันนี้)</h3>
+      <div class="chart-box"><canvas id="hourlyChart"></canvas></div> <!-- กราฟแท่ง -->
+    </div>
+    <div class="panel" style="margin-bottom:0;">
+      <h3>🍩 สัดส่วนคิวแต่ละช่องบริการ</h3>
+      <div class="chart-box"><canvas id="counterPieChart"></canvas></div> <!-- กราฟโดนัท -->
+    </div>
+  </div>
+
+  <!-- ตารางประวัติคิว 10 รายการล่าสุด -->
+  <div class="panel">
+    <h3>🕒 ประวัติคิวล่าสุด (10 รายการ)</h3>
+    <table>
+      <thead><tr><th>วัน / เวลา</th><th>ลำดับคิว</th><th>ช่องบริการ</th><th>ประเภท</th></tr></thead>
+      <tbody id="historyBody"><tr><td colspan="4" style="color:#64748b;">กำลังโหลด...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= ส่วนที่ 3: ระบบดึงข้อมูลและอัปเดตหน้าเว็บ (JavaScript) ================= -->
+<script>
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbyoxOv5iLqxQBaPDkVg9XN7B9vdHDPQ2JMJb8LcFNTPb8It9YeysrfTgcToXVJrOQOL/exec"; // ลิงก์ Web App จาก Google Apps Script
+  const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16]; // ช่วงชั่วโมงที่จะแสดงในกราฟแท่ง (08:00 - 16:00)
+  const COUNTERS = ["1", "2", "3", "4"];            // รายชื่อช่องบริการ
+  let isLoading = false;                            // ตัวแปรกันไม่ให้ดึงข้อมูลซ้อนกันถ้าเน็ตช้า
+
+  // สร้างการ์ดช่องบริการ 1-4 ลงใน id="countersGrid"
+  document.getElementById("countersGrid").innerHTML = COUNTERS.map(n => `
+    <div class="card counter-card" id="c${n}-card">
+      <div style="color:#16a34a; font-weight:600;">ช่องบริการ ${n}</div>
+      <div style="font-size:1.8rem; font-weight:700; margin:6px 0; color:#0f172a;" id="c${n}-cur">-</div>
+      <div style="font-size:0.82rem; color:#64748b;" id="c${n}-sub">สะสมวันนี้: <strong style="color:#1e293b;">0</strong> คิว</div>
+    </div>
+  `).join("");
+
+  // สร้างกราฟแท่งรายชั่วโมง
+  const hourlyChart = new Chart(document.getElementById("hourlyChart"), {
+    type: "bar",
+    data: {
+      labels: HOURS.map(h => `${String(h).padStart(2, "0")}:00`),
+      datasets: [{
+        label: "จำนวนคิว",
+        data: HOURS.map(() => 0),
+        backgroundColor: "#22c55e", // สีแท่งกราฟ (เปลี่ยนสีได้ที่นี่)
+        borderRadius: 6             // ความโค้งมนของหัวแท่งกราฟ
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#475569" }, grid: { color: "#f1f5f9" } },
+        y: { beginAtZero: true, ticks: { stepSize: 1, color: "#475569" }, grid: { color: "#f1f5f9" } }
+      }
+    }
+  });
+
+  // สร้างกราฟวงกลมโดนัทแสดงสัดส่วนช่องบริการ
+  const counterPieChart = new Chart(document.getElementById("counterPieChart"), {
+    type: "doughnut",
+    data: {
+      labels: COUNTERS.map(n => `ช่อง ${n}`),
+      datasets: [{
+        data: [0, 0, 0, 0],
+        backgroundColor: ["#22c55e", "#3b82f6", "#eab308", "#a855f7"], // สีช่อง 1, 2, 3, 4 ตามลำดับ
+        borderColor: "#ffffff", // สีเส้นแบ่งระหว่างชิ้นกราฟ
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { color: "#334155", boxWidth: 12 } } }
+    }
+  });
+
+  // ฟังก์ชันแปลงเวลาเป็นวันที่ตัวย่อไทย เช่น "20 ธ.ค. 69 14:19:06"
+  function formatShortThaiDateTime(ts) {
+    return new Date(ts).toLocaleString("th-TH", {
+      day: "numeric", month: "short", year: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+    });
+  }
+
+  // ฟังก์ชันหลักสำหรับดึงข้อมูลจาก Google Apps Script มาอัปเดตหน้าเว็บ
+  async function loadQueueData() {
+    if (isLoading) return;
+    isLoading = true;
+    try {
+      const res = await fetch(`${GAS_URL}?_t=${Date.now()}`, { cache: "no-store" }); // เติม ?_t= กันเบราว์เซอร์จำค่าเก่า
+      const data = await res.json();
+      const records = data.records || [];
+      const disabled = (data.disabledCounters && !Array.isArray(data.disabledCounters)) ? data.disabledCounters : {};
+
+      document.getElementById("lastUpdate").textContent = formatShortThaiDateTime(Date.now());
+      document.getElementById("totalQ").textContent = records.length;
+
+      let online = 0, normal = 0, rate = 0;
+      const hourly = { 8:0, 9:0, 10:0, 11:0, 12:0, 13:0, 14:0, 15:0, 16:0 };
+      const cStats = { "1": { tot:0, cur:"-" }, "2": { tot:0, cur:"-" }, "3": { tot:0, cur:"-" }, "4": { tot:0, cur:"-" } };
+      const oneHourAgo = Date.now() - 3600000;
+
+      // วนลูปนับจำนวนคิวทั้งหมด
+      records.forEach(r => {
+        if (String(r.type).includes("Z")) online++; else normal++;
+        if (r.timestamp >= oneHourAgo) rate++;
+        const h = new Date(r.timestamp).getHours();
+        if (hourly[h] !== undefined) hourly[h]++;
+        if (cStats[r.counterNo]) {
+          cStats[r.counterNo].tot++;
+          cStats[r.counterNo].cur = r.queueNo;
+        }
+      });
+
+      document.getElementById("splitQ").textContent = `Z: ${online} | ปกติ: ${normal}`;
+      document.getElementById("rateQ").textContent = rate;
+
+      // แสดงคิวล่าสุดที่ถูกเรียก
+      if (records.length > 0) {
+        const last = records[records.length - 1];
+        document.getElementById("latestQ").textContent = last.queueNo;
+        document.getElementById("latestC").textContent = `ช่องบริการ ${last.counterNo}`;
+      } else {
+        document.getElementById("latestQ").textContent = "-";
+        document.getElementById("latestC").textContent = "ช่อง -";
+      }
+
+      // อัปเดตการ์ดช่องบริการ 1-4 (เช็กว่าช่องไหนถูกปิดอยู่หรือไม่)
+      COUNTERS.forEach(n => {
+        const cardEl = document.getElementById(`c${n}-card`);
+        const curEl = document.getElementById(`c${n}-cur`);
+        const subEl = document.getElementById(`c${n}-sub`);
+        if (disabled[n]) {
+          curEl.textContent = "ปิด";
+          curEl.style.color = "#dc2626";
+          subEl.innerHTML = `<span style="color:#b91c1c;">${disabled[n]}</span>`;
+          cardEl.style.borderTopColor = "#94a3b8";
+          cardEl.style.background = "#fef2f2";
+          cardEl.style.opacity = "0.85";
+        } else {
+          curEl.textContent = cStats[n].cur;
+          curEl.style.color = "#0f172a";
+          subEl.innerHTML = `สะสมวันนี้: <strong style="color:#0f172a;">${cStats[n].tot}</strong> คิว`;
+          cardEl.style.borderTopColor = "#16a34a";
+          cardEl.style.background = "#ffffff";
+          cardEl.style.opacity = "1";
+        }
+      });
+
+      // เปลี่ยนข้อความและสีของป้ายความหนาแน่นตามจำนวนคิวใน 1 ชั่วโมงล่าสุด
+      const badge = document.getElementById("densityBadge");
+      if (rate <= 10)      { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
+      else if (rate <= 25) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
+      else                 { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
+
+      // สั่งอัปเดตตัวเลขในกราฟทั้ง 2 อัน
+      hourlyChart.data.datasets[0].data = HOURS.map(h => hourly[h]);
+      hourlyChart.update();
+
+      counterPieChart.data.datasets[0].data = COUNTERS.map(n => cStats[n].tot);
+      counterPieChart.update();
+
+      // อัปเดตตารางประวัติคิว 10 รายการล่าสุด
+      const tbody = document.getElementById("historyBody");
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">ยังไม่มีคิววันนี้</td></tr>';
+      } else {
+        tbody.innerHTML = [...records].reverse().slice(0, 10).map(r => `
+          <tr><td>${formatShortThaiDateTime(r.timestamp)}</td><td><strong>${r.queueNo}</strong></td><td>ช่อง ${r.counterNo}</td><td>${r.type}</td></tr>
+        `).join("");
+      }
+    } catch (err) {
+      document.getElementById("densityBadge").textContent = "โหลดข้อมูลไม่สำเร็จ กำลังลองใหม่...";
+    } finally {
+      isLoading = false;
+    }
+  }
+
+  loadQueueData();                  // เรียกโหลดข้อมูลครั้งแรกทันทีที่เปิดเว็บ
+  setInterval(loadQueueData, 5000); // ตั้งเวลาดึงข้อมูลใหม่อัตโนมัติทุก 5 วินาที (5000 มิลลิวินาที)
+</script>
+</body>
+</html>
