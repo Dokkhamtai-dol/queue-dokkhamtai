@@ -296,6 +296,12 @@
         cGrid.appendChild(div);
       }
     }
+    function isAfterResetTime() {
+      const now = new Date();
+      const cutoff = new Date(now);
+      cutoff.setHours(16, 40, 0, 0); // ตั้งเวลารีเซ็ตเป็น 16:40 น.
+      return now >= cutoff;
+    }
 
     function loadQueueData() {
       fetch(GAS_URL)
@@ -312,11 +318,13 @@
             banner.style.display = "none";
           }
 
-          updateDashboard(data.records || [], data.disabledCounters || {});
+          // ถ้าถึงเวลา 16:40 น. เป็นต้นไป ให้เคลียร์หน้าจอคิวเป็น 0 อัตโนมัติ
+          const recordsToShow = isAfterResetTime() ? [] : (data.records || []);
+          updateDashboard(recordsToShow, data.disabledCounters || {});
         })
         .catch(err => console.error("โหลดข้อมูลไม่สำเร็จ:", err));
     }
-
+    
     loadQueueData();
     setInterval(loadQueueData, 5000);
   </script>
