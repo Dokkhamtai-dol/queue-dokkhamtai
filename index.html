@@ -267,7 +267,7 @@
       document.getElementById("latestCounter").textContent = latest ? `ช่องบริการ ${latest.counterNo}` : "รอเรียกคิว...";
 
       const total = records.length;
-      const online = records.filter(r => String(r.queueNo).toUpperCase().startsWith("Z")).length;
+      const online = records.filter(r => String(r.queueNo).toUpperCase().includes("Z")).length;
       const normal = total - online;
       document.getElementById("totalQ").textContent = total;
       document.getElementById("splitQ").textContent = `ออนไลน์: ${online} | หน้างาน: ${normal}`;
