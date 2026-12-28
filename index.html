@@ -275,6 +275,11 @@
       // เกณฑ์ความหนาแน่น 4 ช่องบริการ: 0-8 / 9-16 / 17+
       const rate = records.filter(r => r.timestamp >= oneHourAgo).length;
       const badge = document.getElementById("densityBadge");
+      // [เพิ่มใหม่ - ข้อ 4] นับจำนวนช่องที่เปิดให้บริการจริง (ขั้นต่ำ 1 ช่องกันหารศูนย์)
+      const openCount = Math.max(1, 4 - Object.keys(disabledMap || {}).length);
+      const lowMax = openCount * 2;   // เปิด 4 ช่อง=8, 3 ช่อง=6, 2 ช่อง=4, 1 ช่อง=2
+      const medMax = openCount * 4;   // เปิด 4 ช่อง=16, 3 ช่อง=12, 2 ช่อง=8, 1 ช่อง=4
+
       if (densityMode === "high") {
         // เจ้าหน้าที่กดบังคับสีแดง
         badge.className = "badge high";
@@ -288,10 +293,10 @@
         badge.className = "badge low";
         badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)";
       } else {
-        // โหมดอัตโนมัติ (คงเกณฑ์ตัวเลขเดิม 0-8 / 9-16 / 17+)
-        if (rate <= 8)       { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
-        else if (rate <= 16) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
-        else                 { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
+        // โหมดอัตโนมัติ (ปรับเพดานตามจำนวนช่องที่เปิดจริง)
+        if (rate <= lowMax)      { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
+        else if (rate <= medMax) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
+        else                     { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
       }
 
       // การ์ดช่องบริการ 1-4: ใช้เลขคิวมากที่สุดของแต่ละช่อง
