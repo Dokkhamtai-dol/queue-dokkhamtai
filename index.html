@@ -237,7 +237,7 @@
     <div class="quick-links">
       <!-- เปลี่ยน 054XXXXXX เป็นเบอร์โทรศัพท์สำนักงานจริง -->
       <a href="tel:054491481" class="quick-btn btn-phone">📞 ติดต่อสำนักงาน</a>
-      <a href="https://www.google.com/maps/place/%E0%B8%AA%E0%B8%B3%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%B0%E0%B9%80%E0%B8%A2%E0%B8%B2+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%94%E0%B8%AD%E0%B8%81%E0%B8%84%E0%B8%B3%E0%B9%83%E0%B8%95%E0%B9%89/@19.1621103,99.9935102,20.24z/data=!4m6!3m5!1s0x30d82c26f745630f:0xdd6c7da299ec32!8m2!3d19.1621198!4d99.9934816!16s%2Fg%2F1hc86bms6?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="quick-btn btn-maps" target="_blank" class="quick-btn btn-maps"" target="_blank" class="quick-btn btn-maps">📍 นำทาง (Google Maps)</a>
+      <a href="https://www.google.com/maps/place/%E0%B8%AA%E0%B8%B3%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%B0%E0%B9%80%E0%B8%A2%E0%B8%B2+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%94%E0%B8%AD%E0%B8%81%E0%B8%84%E0%B8%B3%E0%B9%83%E0%B8%95%E0%B9%89/@19.1621103,99.9935102,20.24z/data=!4m6!3m5!1s0x30d82c26f745630f:0xdd6c7da299ec32!8m2!3d19.1621198!4d99.9934816!16s%2Fg%2F1hc86bms6?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="quick-btn btn-maps" >📍 นำทาง (Google Maps)</a>
       <a href="https://eqlands.dol.go.th" target="_blank" class="quick-btn btn-queue">📅 จองคิวออนไลน์ (e-QLands Plus)</a>
     </div>
   </div>
@@ -253,7 +253,7 @@
       );
     }
 
-    function updateDashboard(records, disabledMap) {
+    function updateDashboard(records, disabledMap, densityMode = "auto") {
       const now = Date.now();
       const oneHourAgo = now - (60 * 60 * 1000);
       document.getElementById("lastUpdate").textContent =
@@ -275,9 +275,24 @@
       // เกณฑ์ความหนาแน่น 4 ช่องบริการ: 0-8 / 9-16 / 17+
       const rate = records.filter(r => r.timestamp >= oneHourAgo).length;
       const badge = document.getElementById("densityBadge");
-      if (rate <= 8)       { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
-      else if (rate <= 16) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
-      else                 { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
+      if (densityMode === "high") {
+        // เจ้าหน้าที่กดบังคับสีแดง
+        badge.className = "badge high";
+        badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก";
+      } else if (densityMode === "medium") {
+        // เจ้าหน้าที่กดบังคับสีเหลือง
+        badge.className = "badge medium";
+        badge.textContent = "🟡 ความหนาแน่น: ปานกลาง";
+      } else if (densityMode === "low") {
+        // เจ้าหน้าที่กดบังคับสีเขียว
+        badge.className = "badge low";
+        badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)";
+      } else {
+        // โหมดอัตโนมัติ (คงเกณฑ์ตัวเลขเดิม 0-8 / 9-16 / 17+)
+        if (rate <= 8)       { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
+        else if (rate <= 16) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
+        else                 { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
+      }
 
       // การ์ดช่องบริการ 1-4: ใช้เลขคิวมากที่สุดของแต่ละช่อง
       const cGrid = document.getElementById("countersGrid");
@@ -296,6 +311,7 @@
         cGrid.appendChild(div);
       }
     }
+
     function isAfterResetTime() {
       const now = new Date();
       const cutoff = new Date(now);
@@ -319,12 +335,14 @@
           }
 
           // ถ้าถึงเวลา 16:40 น. เป็นต้นไป ให้เคลียร์หน้าจอคิวเป็น 0 อัตโนมัติ
-          const recordsToShow = isAfterResetTime() ? [] : (data.records || []);
-          updateDashboard(recordsToShow, data.disabledCounters || {});
+          const afterReset = isAfterResetTime();
+          const recordsToShow = afterReset ? [] : (data.records || []);
+          const modeToShow = afterReset ? "auto" : (data.densityOverride || "auto");
+          updateDashboard(recordsToShow, data.disabledCounters || {}, modeToShow);
         })
         .catch(err => console.error("โหลดข้อมูลไม่สำเร็จ:", err));
     }
-    
+
     loadQueueData();
     setInterval(loadQueueData, 5000);
   </script>
