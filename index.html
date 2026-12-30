@@ -4,16 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>สถานะคิวปัจจุบัน - สำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้</title>
+  <!-- โหลดฟอนต์ภาษาไทย Prompt จาก Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* =====================================================================
+       ตัวแปรสีหลักของหน้าเว็บ (ปรับเปลี่ยนสีรวมได้ที่นี่)
+       ===================================================================== */
     :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --green: #16a34a;
-      --green-dark: #15803d;
-      --border: #e2e8f0;
+      --bg: #f4f7f5;          /* สีพื้นหลังหน้าเว็บ (เขียวอมเทาอ่อน ๆ สบายตา) */
+      --card: #ffffff;        /* สีพื้นหลังการ์ด */
+      --text: #1e293b;        /* สีตัวอักษรหลัก */
+      --muted: #64748b;       /* สีตัวอักษรรอง */
+      --green: #16a34a;       /* สีเขียวหลักของสำนักงาน */
+      --green-dark: #15803d;  /* สีเขียวเข้มสำหรับหัวข้อ */
+      --border: #e2e8f0;      /* สีเส้นขอบการ์ด */
     }
 
     * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
@@ -26,7 +30,9 @@
       min-height: 100dvh;
     }
 
-    /* ใช้ Flexbox เต็มความสูงหน้าจอ เพื่อเฉลี่ยพื้นที่ให้พอดีจอทีวีโดยไม่ล้น */
+    /* =====================================================================
+       โครงสร้างหลัก: ใช้ Flexbox เต็มความสูงหน้าจอ เพื่อเฉลี่ยพื้นที่ให้พอดีจอทีวี
+       ===================================================================== */
     .container {
       width: 100%;
       max-width: 1280px;
@@ -37,11 +43,13 @@
       flex-direction: column;
       justify-content: center;
       gap: clamp(8px, 1.5vh, 18px);
+      position: relative;
+      z-index: 2; /* ให้อยู่เหนือเลเยอร์พื้นหลัง */
     }
 
     /* กล่องประกาศ/แจ้งเตือนด้านบนสุด */
     .announce-banner {
-      display: none;
+      display: none; /* ซ่อนไว้เป็นค่าเริ่มต้น จะแสดงเมื่อมีข้อความประกาศหรือถึงวันหยุด */
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #fde68a;
@@ -53,7 +61,9 @@
       box-shadow: 0 2px 6px rgba(217, 119, 6, 0.08);
     }
 
-    /* ส่วนหัว: ย่อ-ขยายขนาดอัตโนมัติตามความสูงจอด้วย clamp() */
+    /* =====================================================================
+       ส่วนหัว (Header): คงตำแหน่งเดิมจัดกึ่งกลาง ย่อ-ขยายขนาดอัตโนมัติตามจอ
+       ===================================================================== */
     .header {
       text-align: center;
       margin: 0;
@@ -77,6 +87,8 @@
       font-size: clamp(0.75rem, 1.8vh, 0.95rem);
       color: var(--muted);
     }
+
+    /* ป้ายสถานะความหนาแน่น / สถานะปิดทำการ */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -88,11 +100,18 @@
       font-size: clamp(0.78rem, 1.9vh, 0.98rem);
       border: 1px solid transparent;
     }
-    .badge.low    { background: #dcfce7; color: #166534; border-color: #86efac; }
-    .badge.medium { background: #fef9c3; color: #854d0e; border-color: #fde047; }
-    .badge.high   { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .badge.low    { background: #dcfce7; color: #166534; border-color: #86efac; } /* เขียว: โล่ง */
+    .badge.medium { background: #fef9c3; color: #854d0e; border-color: #fde047; } /* เหลือง: ปานกลาง */
+    .badge.high   { background: #fee2e2; color: #991b1b; border-color: #fca5a5; } /* แดง: หนาแน่นมาก */
 
-    /* การ์ดสรุป 2 ใบใหญ่ */
+    /* [ปรับใหม่] ป้ายสถานะปิดทำการช่วงปีใหม่ (สีแดงอ่อนพาสเทล อ่านชัด ไม่ดุเกินไป) */
+    .badge.holiday {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    /* การ์ดสรุป 2 ใบใหญ่ (คิวล่าสุด / คิวสะสมวันนี้) */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -127,7 +146,7 @@
       color: var(--muted);
     }
 
-    /* หัวข้อช่องบริการ */
+    /* หัวข้อ "ช่องบริการ" */
     .section-title {
       margin: 0;
       padding-left: 10px;
@@ -168,11 +187,27 @@
       font-size: clamp(0.68rem, 1.6vh, 0.85rem);
       color: var(--muted);
     }
+
+    /* การ์ดช่องบริการตอนเจ้าหน้าที่กดปิดเฉพาะช่อง (วันทำการปกติ) */
     .counter-card.closed { background: #fef2f2; border-top-color: #ef4444; border-color: #fecaca; }
     .counter-card.closed .c-title,
     .counter-card.closed .c-num,
     .counter-card.closed .c-count { color: #dc2626; }
     .counter-card.closed .c-num { font-size: clamp(1.2rem, 3.2vh, 1.8rem); }
+
+    /* [ปรับใหม่] การ์ดช่องบริการตอนปิดทำการช่วงปีใหม่ (พื้นขาว ขอบบนแดงอ่อน ตัวหนังสือ "ปิดทำการ" สีแดง) */
+    .counter-card.holiday-closed {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-top: 4px solid #f87171;
+    }
+    .counter-card.holiday-closed .c-title { color: #334155; }
+    .counter-card.holiday-closed .c-num {
+      color: #dc2626;
+      font-size: clamp(1.15rem, 2.8vh, 1.5rem);
+      margin: 4px 0;
+    }
+    .counter-card.holiday-closed .c-count { color: #64748b; }
 
     /* ปุ่มอำนวยความสะดวก 3 ปุ่มด้านล่าง */
     .quick-links {
@@ -191,33 +226,294 @@
       font-size: clamp(0.76rem, 1.8vh, 0.95rem);
       font-weight: 600;
       text-align: center;
-      transition: transform 0.1s;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .quick-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.08); }
     .quick-btn:active { transform: scale(0.98); }
     .btn-phone { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
     .btn-maps  { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
     .btn-queue { background: #faf5ff; color: #7e22ce; border: 1px solid #d8b4fe; }
+
+    /* =====================================================================
+       [ฟังก์ชันช่วงที่ 1] การ์ดแจ้งปิดทำการปีใหม่ (ครีม-ทอง + เอฟเฟกต์)
+       แสดงเฉพาะวันที่ 31 ธ.ค. 2569 – 3 ม.ค. 2570
+       ===================================================================== */
+    .holiday-card {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fffdf6 0%, #fcf6e3 100%);
+      border: 1.5px solid #e6c675;
+      border-radius: 16px;
+      padding: clamp(24px, 4vh, 38px) 16px;
+      text-align: center;
+      animation: borderGlow 4s ease-in-out infinite alternate;
+    }
+    /* เอฟเฟกต์ขอบทองเรืองแสงเบา ๆ */
+    @keyframes borderGlow {
+      0%   { box-shadow: 0 4px 16px rgba(212, 175, 55, 0.14); border-color: #e6c675; }
+      100% { box-shadow: 0 6px 26px rgba(212, 175, 55, 0.32); border-color: #d4af37; }
+    }
+    /* เอฟเฟกต์แสงเงาสีทองวิ่งเฉียงผ่านการ์ด */
+    .holiday-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      pointer-events: none;
+      animation: cardSweep 5.5s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes cardSweep {
+      0%   { left: -120%; }
+      45%  { left: 140%; }
+      100% { left: 140%; }
+    }
+    /* เอฟเฟกต์ละอองดาวสีทองลอยเบา ๆ ด้านหลังข้อความ */
+    .gold-dust {
+      position: absolute;
+      bottom: -10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fde047 0%, #d4af37 70%, transparent 100%);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+      20%  { opacity: 0.7; }
+      80%  { opacity: 0.4; }
+      100% { transform: translateY(-220px) scale(1.2); opacity: 0; }
+    }
+    /* สายไฟระย้าโค้งมุมซ้าย-ขวา */
+    .holiday-swags-left, .holiday-swags-right {
+      position: absolute;
+      top: 0;
+      width: clamp(90px, 16vw, 180px);
+      height: 110px;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .holiday-swags-left  { left: 0; }
+    .holiday-swags-right { right: 0; }
+    .swag-bulb { animation: softGlow 2.2s infinite ease-in-out alternate; }
+    .swag-bulb:nth-child(2n) { animation-delay: 0.8s; }
+    @keyframes softGlow {
+      0%   { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+    /* ลายพลุสีทองจาง ๆ ด้านซ้าย-ขวาในการ์ดปิดทำการ */
+    .holiday-burst-left, .holiday-burst-right {
+      position: absolute;
+      bottom: 8px;
+      width: clamp(65px, 12vw, 115px);
+      height: clamp(65px, 12vw, 115px);
+      pointer-events: none;
+      opacity: 0.55;
+      animation: burstTwinkle 3.5s ease-in-out infinite alternate;
+    }
+    .holiday-burst-left  { left: clamp(8px, 3vw, 48px); }
+    .holiday-burst-right { right: clamp(8px, 3vw, 48px); animation-delay: 1.7s; }
+    @keyframes burstTwinkle {
+      0%   { opacity: 0.3; transform: scale(0.94); }
+      100% { opacity: 0.65; transform: scale(1.04); }
+    }
+    .holiday-title { position: relative; z-index: 1; font-size: clamp(1rem, 2.3vh, 1.25rem); font-weight: 700; color: #1e293b; margin: 0 0 8px; }
+    .holiday-dates { position: relative; z-index: 1; font-size: clamp(1.5rem, 4.5vh, 2.4rem); font-weight: 700; color: #0f172a; margin: 4px 0; line-height: 1.2; }
+    .holiday-open  { position: relative; z-index: 1; font-size: clamp(0.9rem, 2.1vh, 1.12rem); font-weight: 500; color: #334155; margin-top: 8px; }
+    .holiday-note  { position: relative; z-index: 1; font-size: clamp(0.78rem, 1.7vh, 0.92rem); color: #64748b; margin-top: 10px; }
+
+    /* =====================================================================
+       [ฟังก์ชันช่วงที่ 2] ธีมสวัสดีปีใหม่ ๒๕๗๐ (ป้ายทอง + ของตกแต่ง + พลุ)
+       แสดงเฉพาะวันที่ 4 ม.ค. – 10 ม.ค. 2570
+       ===================================================================== */
+    .ny-decor-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none; /* กดปุ่มทะลุเลเยอร์นี้ได้ปกติ */
+      z-index: 5;
+      overflow: hidden;
+    }
+    #nyFireworks {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 240px;
+      pointer-events: none;
+    }
+    .ny-corner-left {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      width: clamp(110px, 18vw, 220px);
+      height: 180px;
+      opacity: 0.92;
+      animation: nySway 4.5s ease-in-out infinite alternate;
+      transform-origin: top left;
+    }
+    .ny-corner-right {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: clamp(110px, 18vw, 220px);
+      height: 180px;
+      opacity: 0.92;
+    }
+    @keyframes nySway {
+      0%   { transform: rotate(-1.5deg); }
+      100% { transform: rotate(1.5deg); }
+    }
+    /* ป้ายทองเมทัลลิกมีแสงวิ่งผ่าน */
+    .gold-ny-badge {
+      display: none;
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+      width: fit-content;
+      margin: 6px auto 8px;
+      padding: 6px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #b8860b 0%, #f5d061 35%, #d4af37 65%, #996515 100%);
+      color: #3e2723;
+      font-size: clamp(0.82rem, 1.8vh, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      box-shadow: 0 3px 10px rgba(184, 134, 11, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      border: 1px solid #f9e29c;
+    }
+    .gold-ny-badge::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+      animation: goldShimmer 3.2s infinite ease-in-out;
+    }
+    @keyframes goldShimmer {
+      0%   { left: -100%; }
+      55%  { left: 160%; }
+      100% { left: 160%; }
+    }
 
     /* มือถือ / หน้าจอแคบ (น้อยกว่า 680px): ปรับเรียงคอลัมน์ให้กดง่าย */
     @media (max-width: 680px) {
       .container { justify-content: flex-start; }
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .quick-links { grid-template-columns: 1fr; }
+      .ny-corner-left, .ny-corner-right { width: 105px; opacity: 0.75; }
+      #nyFireworks { height: 180px; }
     }
   </style>
 </head>
 <body>
+  <!-- เลเยอร์ของตกแต่งปีใหม่ + พลุ (แสดงเฉพาะ 4 – 10 ม.ค. 2570) -->
+  <div id="nyDecorLayer" class="ny-decor-layer">
+    <canvas id="nyFireworks"></canvas>
+    <!-- มุมซ้ายบน: สายลูกปัดและพู่สีทอง -->
+    <svg class="ny-corner-left" viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 45 Q55 65 110 0" stroke="#d4af37" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M0 15 Q40 40 75 0" stroke="#eab308" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <line x1="38" y1="32" x2="38" y2="80" stroke="#b8860b" stroke-width="1.5"/>
+      <circle cx="38" cy="84" r="7" fill="#fde047" stroke="#b8860b" stroke-width="1.5"/>
+      <path d="M33 91 L43 91 L46 112 L30 112 Z" fill="#eab308"/>
+      <line x1="72" y1="22" x2="72" y2="55" stroke="#b8860b" stroke-width="1.2"/>
+      <circle cx="72" cy="59" r="5" fill="#f5d061" stroke="#b8860b" stroke-width="1.2"/>
+      <path d="M68 64 L76 64 L78 78 L66 78 Z" fill="#d4af37"/>
+      <text x="16" y="128" fill="#eab308" font-size="14">✦</text>
+      <text x="95" y="42" fill="#f5d061" font-size="12">✦</text>
+    </svg>
+    <!-- มุมขวาบน: โบว์สีทอง -->
+    <svg class="ny-corner-right" viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M125 0 L220 95 L220 65 L155 0 Z" fill="url(#goldGrad)"/>
+      <ellipse cx="160" cy="40" rx="22" ry="12" transform="rotate(-35 160 40)" fill="url(#goldGrad)" stroke="#996515" stroke-width="1"/>
+      <ellipse cx="192" cy="68" rx="22" ry="12" transform="rotate(55 192 68)" fill="url(#goldGrad)" stroke="#996515" stroke-width="1"/>
+      <circle cx="176" cy="54" r="9" fill="#fde047" stroke="#b8860b" stroke-width="1.5"/>
+      <text x="120" y="60" fill="#eab308" font-size="14">✦</text>
+      <text x="150" y="110" fill="#f5d061" font-size="12">✦</text>
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f9e29c"/>
+          <stop offset="50%" stop-color="#d4af37"/>
+          <stop offset="100%" stop-color="#996515"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
   <div class="container">
+    <!-- กล่องประกาศด้านบนสุด -->
     <div id="announceBanner" class="announce-banner"></div>
 
+    <!-- ส่วนหัว (คงตำแหน่งเดิมจัดกึ่งกลาง) -->
     <div class="header">
       <img src="logo.png" alt="โลโก้กรมที่ดิน" class="logo">
+      <!-- ป้ายทองเมทัลลิกใต้โลโก้ (แสดงเฉพาะ 4 – 10 ม.ค. 2570) -->
+      <div id="newYearBanner" class="gold-ny-badge">
+        ✨ สวัสดีปีใหม่ ๒๕๗๐ | Happy New Year 2027 ✨
+      </div>
       <h1>สถานะคิว (Real-time)</h1>
       <p>สำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้</p>
       <p id="lastUpdate">อัปเดตล่าสุด: กำลังโหลดข้อมูล...</p>
       <div id="densityBadge" class="badge low">🟢 ความหนาแน่น: น้อย (โล่ง)</div>
     </div>
 
+    <!-- การ์ดแจ้งปิดทำการช่วงเทศกาลปีใหม่ (แสดงเฉพาะ 31 ธ.ค. 2569 – 3 ม.ค. 2570) -->
+    <div id="holidayCard" class="holiday-card">
+      <!-- สายไฟระย้ามุมซ้าย -->
+      <svg class="holiday-swags-left" viewBox="0 0 180 110" fill="none">
+        <path d="M-5 5 Q55 60 135 -5" stroke="#d4af37" stroke-width="1.5"/>
+        <circle class="swag-bulb" cx="25" cy="24" r="4" fill="#e6c675"/>
+        <circle class="swag-bulb" cx="55" cy="34" r="4.5" fill="#d4af37"/>
+        <circle class="swag-bulb" cx="86" cy="28" r="4" fill="#e6c675"/>
+        <circle class="swag-bulb" cx="114" cy="12" r="3.5" fill="#d4af37"/>
+        <text x="20" y="92" fill="#e6c675" font-size="14" opacity="0.6">✦</text>
+      </svg>
+      <!-- สายไฟระย้ามุมขวา -->
+      <svg class="holiday-swags-right" viewBox="0 0 180 110" fill="none">
+        <path d="M45 -5 Q125 60 185 5" stroke="#d4af37" stroke-width="1.5"/>
+        <circle class="swag-bulb" cx="66" cy="12" r="3.5" fill="#d4af37"/>
+        <circle class="swag-bulb" cx="94" cy="28" r="4" fill="#e6c675"/>
+        <circle class="swag-bulb" cx="125" cy="34" r="4.5" fill="#d4af37"/>
+        <circle class="swag-bulb" cx="155" cy="24" r="4" fill="#e6c675"/>
+        <text x="135" y="92" fill="#e6c675" font-size="14" opacity="0.6">✦</text>
+      </svg>
+      <!-- ลายพลุสีทองจาง ๆ ด้านซ้าย -->
+      <svg class="holiday-burst-left" viewBox="0 0 100 100" fill="none">
+        <g stroke="#d4af37" stroke-width="1.2" stroke-linecap="round">
+          <line x1="50" y1="20" x2="50" y2="38"/><line x1="50" y1="62" x2="50" y2="80"/>
+          <line x1="20" y1="50" x2="38" y2="50"/><line x1="62" y1="50" x2="80" y2="50"/>
+          <line x1="28" y1="28" x2="41" y2="41"/><line x1="59" y1="59" x2="72" y2="72"/>
+          <line x1="72" y1="28" x2="59" y2="41"/><line x1="41" y1="59" x2="28" y2="72"/>
+        </g>
+        <circle cx="50" cy="50" r="2.2" fill="#d4af37"/>
+        <text x="12" y="80" fill="#e6c675" font-size="11">✦</text>
+      </svg>
+      <!-- ลายพลุสีทองจาง ๆ ด้านขวา -->
+      <svg class="holiday-burst-right" viewBox="0 0 100 100" fill="none">
+        <g stroke="#d4af37" stroke-width="1.2" stroke-linecap="round">
+          <line x1="50" y1="20" x2="50" y2="38"/><line x1="50" y1="62" x2="50" y2="80"/>
+          <line x1="20" y1="50" x2="38" y2="50"/><line x1="62" y1="50" x2="80" y2="50"/>
+          <line x1="28" y1="28" x2="41" y2="41"/><line x1="59" y1="59" x2="72" y2="72"/>
+          <line x1="72" y1="28" x2="59" y2="41"/><line x1="41" y1="59" x2="28" y2="72"/>
+        </g>
+        <circle cx="50" cy="50" r="2.2" fill="#d4af37"/>
+        <text x="76" y="82" fill="#e6c675" font-size="11">✦</text>
+      </svg>
+      <div class="holiday-title">ปิดทำการช่วงเทศกาลปีใหม่</div>
+      <div class="holiday-dates">31 ธ.ค. 2569 – 3 ม.ค. 2570</div>
+      <div class="holiday-open">เปิดทำการปกติในวันจันทร์ที่ 4 มกราคม 2570</div>
+      <div class="holiday-note">🎉 ขออภัยในความไม่สะดวก และสวัสดีปีใหม่ 2570 / Happy New Year 2027</div>
+    </div>
+
+    <!-- การ์ดตัวเลขคิว 2 ใบใหญ่ (ซ่อนอัตโนมัติในช่วงวันหยุดปีใหม่) -->
     <div class="grid-2">
       <div class="card">
         <h2>คิวล่าสุดที่ถูกเรียก</h2>
@@ -231,75 +527,209 @@
       </div>
     </div>
 
+    <!-- ส่วนแสดงช่องบริการ 1-4 -->
     <h3 class="section-title">ช่องบริการ</h3>
     <div class="grid-4" id="countersGrid"></div>
 
+    <!-- ปุ่มเมนูล่าง 3 ปุ่ม (คงตำแหน่งเดิม) -->
     <div class="quick-links">
-      <!-- เปลี่ยน 054XXXXXX เป็นเบอร์โทรศัพท์สำนักงานจริง -->
       <a href="tel:054491481" class="quick-btn btn-phone">📞 ติดต่อสำนักงาน</a>
-      <a href="https://www.google.com/maps/place/%E0%B8%AA%E0%B8%B3%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%B0%E0%B9%80%E0%B8%A2%E0%B8%B2+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%94%E0%B8%AD%E0%B8%81%E0%B8%84%E0%B8%B3%E0%B9%83%E0%B8%95%E0%B9%89/@19.1621103,99.9935102,20.24z/data=!4m6!3m5!1s0x30d82c26f745630f:0xdd6c7da299ec32!8m2!3d19.1621198!4d99.9934816!16s%2Fg%2F1hc86bms6?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="quick-btn btn-maps" >📍 นำทาง (Google Maps)</a>
+      <a href="https://www.google.com/maps/place/%E0%B8%AA%E0%B8%B3%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%B0%E0%B9%80%E0%B8%A2%E0%B8%B2+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%94%E0%B8%AD%E0%B8%81%E0%B8%84%E0%B8%B3%E0%B9%83%E0%B8%95%E0%B9%89/@19.1621103,99.9935102,20.24z/data=!4m6!3m5!1s0x30d82c26f745630f:0xdd6c7da299ec32!8m2!3d19.1621198!4d99.9934816!16s%2Fg%2F1hc86bms6?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="quick-btn btn-maps">📍 นำทาง (Google Maps)</a>
       <a href="https://eqlands.dol.go.th" target="_blank" class="quick-btn btn-queue">📅 จองคิวออนไลน์ (e-QLands Plus)</a>
     </div>
   </div>
 
   <script>
-    // ====== 1. วาง Web app URL ของ Google Apps Script ที่นี่ (ลงท้าย /exec) ======
+    // ====== 1. Web app URL ของ Google Apps Script (ลงท้าย /exec) ======
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyoxOv5iLqxQBaPDkVg9XN7B9vdHDPQ2JMJb8LcFNTPb8It9YeysrfTgcToXVJrOQOL/exec";
     const DEFAULT_ANNOUNCEMENT = "";
 
+    // =====================================================================
+    // 2. ฟังก์ชันวาดพลุสีทองด้านบนหน้าเว็บ (ทำงานเฉพาะช่วง 4 – 10 ม.ค. 2570)
+    // =====================================================================
+    let fireworksRunning = false;
+    function startGoldFireworks() {
+      if (fireworksRunning) return; // ป้องกันการเรียกซ้ำทุก 5 วินาที
+      fireworksRunning = true;
+
+      const canvas = document.getElementById("nyFireworks");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      const colors = ["#fde047", "#f5d061", "#d4af37", "#fef08a", "#fbbf24"];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerWidth < 600 ? 180 : 240;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      // จุดพลุทีละลูกสุ่มซ้าย-ขวา (เว้นตรงกลางเพื่อไม่ให้บังโลโก้)
+      function spawnBurst() {
+        const sidePos = Math.random() < 0.5 ? 0.18 + Math.random() * 0.16 : 0.66 + Math.random() * 0.16;
+        const x = canvas.width * sidePos;
+        const y = 35 + Math.random() * (canvas.height * 0.5);
+        for (let i = 0; i < 22; i++) {
+          const angle = (Math.PI * 2 * i) / 22;
+          const speed = 1.2 + Math.random() * 2.2;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            radius: 1.5 + Math.random() * 1.8,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      setInterval(spawnBurst, 1400);
+      spawnBurst();
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.alpha -= 0.018;
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // =====================================================================
+    // 3. ฟังก์ชันสลับธีมปีใหม่อัตโนมัติตามวัน-เวลาปัจจุบัน
+    //    - ช่วง 30 ธ.ค. 2569 – 3 ม.ค. 2570: โหมดปิดทำการ + ป้ายสีแดงอ่อน
+    //    - ช่วง 4 ม.ค. – 08 ม.ค. 2570: โหมดสวัสดีปีใหม่ (ป้ายทอง + พลุ)
+    //    - ตั้งแต่วันที่ 09 ม.ค. 2570 เป็นต้นไป: กลับสู่หน้าเว็บปกติอัตโนมัติ
+    // =====================================================================
+    function checkHolidayMode() {
+      const HOLIDAY_START  = "2026-12-30T16:10:00"; // ถ้าต้องการเริ่มตั้งแต่วันนี้ 15:40 น. แก้เป็น "2026-12-30T15:40:00"
+      const HOLIDAY_END    = "2027-01-03T23:59:59";
+      const HOLIDAY_BANNER = "📢 ประกาศ: สำนักงานที่ดินจังหวัดพะเยา สาขาดอกคำใต้ ปิดทำการช่วงเทศกาลปีใหม่ วันที่ 31 ธันวาคม 2569 – 3 มกราคม 2570 และเปิดทำการปกติวันจันทร์ที่ 4 มกราคม 2570";
+
+      const GREETING_START = "2027-01-04T00:00:00";
+      const GREETING_END   = "2027-01-08T23:59:59";
+
+      const now = new Date();
+      let isHoliday  = (now >= new Date(HOLIDAY_START)  && now <= new Date(HOLIDAY_END));
+      let isGreeting = (now >= new Date(GREETING_START) && now <= new Date(GREETING_END));
+
+      // [สำหรับทดสอบ] เอา // ด้านหน้าออกชั่วคราวเพื่อดูหน้าตาแต่ละโหมด:
+      // isHoliday = true;  isGreeting = false; // ทดสอบช่วงปิดทำการ 30-3
+      // isHoliday = false; isGreeting = true;  // ทดสอบช่วงสวัสดีปีใหม่ 4-10
+
+      const hCard    = document.getElementById("holidayCard");
+      const nyBanner = document.getElementById("newYearBanner");
+      const nyDecor  = document.getElementById("nyDecorLayer");
+      const qGrid    = document.querySelector(".grid-2");
+      const badge    = document.getElementById("densityBadge");
+      const banner   = document.getElementById("announceBanner");
+
+      if (isHoliday) {
+        // แสดงแถบประกาศ + การ์ดครีม-ทอง + ซ่อนกล่องตัวเลขคิว
+        if (banner) { banner.textContent = HOLIDAY_BANNER; banner.style.display = "block"; }
+        if (hCard) {
+          hCard.style.display = "block";
+          // สร้างละอองดาวสีทอง 14 ดวง (ทำครั้งเดียวไม่ให้ซ้ำ)
+          if (!hCard.dataset.dustAdded) {
+            hCard.dataset.dustAdded = "1";
+            for (let i = 0; i < 14; i++) {
+              const dot = document.createElement("span");
+              dot.className = "gold-dust";
+              const size = 4 + Math.random() * 5;
+              dot.style.width = size + "px"; dot.style.height = size + "px";
+              dot.style.left = (5 + Math.random() * 90) + "%";
+              dot.style.animationDuration = (4.5 + Math.random() * 4) + "s";
+              dot.style.animationDelay = (Math.random() * 4) + "s";
+              hCard.appendChild(dot);
+            }
+          }
+        }
+        if (nyBanner) nyBanner.style.display = "none";
+        if (nyDecor)  nyDecor.style.display  = "none";
+        if (qGrid)    qGrid.style.display    = "none";
+        // [ปรับใหม่] ใช้คลาส badge holiday (สีแดงอ่อน)
+        if (badge) { badge.className = "badge holiday"; badge.textContent = "● ปิดทำการ (ช่วงเทศกาลปีใหม่)"; }
+      } else {
+        // ซ่อนการ์ดปิดทำการ + แสดงกล่องตัวเลขคิวปกติ
+        if (hCard) hCard.style.display = "none";
+        if (qGrid) qGrid.style.display = "grid";
+
+        if (isGreeting) {
+          if (nyBanner) nyBanner.style.display = "inline-block";
+          if (nyDecor)  nyDecor.style.display  = "block";
+          startGoldFireworks();
+        } else {
+          if (nyBanner) nyBanner.style.display = "none";
+          if (nyDecor)  nyDecor.style.display  = "none";
+        }
+      }
+      return isHoliday;
+    }
+
+    // 4. ฟังก์ชันเรียงเลขคิวจากมากไปน้อย
     function sortByQueueNoDesc(list) {
       return [...list].sort((a, b) =>
         String(b.queueNo).localeCompare(String(a.queueNo), undefined, { numeric: true })
       );
     }
 
+    // 5. ฟังก์ชันอัปเดตข้อมูลบนหน้าจอ
     function updateDashboard(records, disabledMap, densityMode = "auto") {
       const now = Date.now();
       const oneHourAgo = now - (60 * 60 * 1000);
       document.getElementById("lastUpdate").textContent =
         "อัปเดตล่าสุด: " + new Date().toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "medium" });
 
-      // การ์ด "คิวล่าสุดที่ถูกเรียก": ใช้เวลาล่าสุด (timestamp) ให้ตรงกับหน้าจอกรมที่ดินและฝั่งเจ้าหน้าที่
+      // การ์ด "คิวล่าสุดที่ถูกเรียก": ใช้เวลาล่าสุด (timestamp)
       const sortedByTime = [...records].sort((a, b) => b.timestamp - a.timestamp);
       const latest = sortedByTime[0];
-
       document.getElementById("latestQ").textContent = latest ? latest.queueNo : "-";
       document.getElementById("latestCounter").textContent = latest ? `ช่องบริการ ${latest.counterNo}` : "รอเรียกคิว...";
 
+      // การ์ด "จำนวนคิวสะสมวันนี้": แยกออนไลน์ (Z) กับหน้างาน
       const total = records.length;
       const online = records.filter(r => String(r.queueNo).toUpperCase().includes("Z")).length;
       const normal = total - online;
       document.getElementById("totalQ").textContent = total;
       document.getElementById("splitQ").textContent = `ออนไลน์: ${online} | หน้างาน: ${normal}`;
 
-      // เกณฑ์ความหนาแน่น 4 ช่องบริการ: 0-8 / 9-16 / 17+
-      const rate = records.filter(r => r.timestamp >= oneHourAgo).length;
-      const badge = document.getElementById("densityBadge");
-      // [เพิ่มใหม่ - ข้อ 4] นับจำนวนช่องที่เปิดให้บริการจริง (ขั้นต่ำ 1 ช่องกันหารศูนย์)
-      const openCount = Math.max(1, 4 - Object.keys(disabledMap || {}).length);
-      const lowMax = openCount * 2;   // เปิด 4 ช่อง=8, 3 ช่อง=6, 2 ช่อง=4, 1 ช่อง=2
-      const medMax = openCount * 3;   // เปิด 4 ช่อง=16, 3 ช่อง=12, 2 ช่อง=8, 1 ช่อง=4 // เพดานสีเหลือง (ปานกลาง)
+      const isHolidayNow = checkHolidayMode();
 
-      if (densityMode === "high") {
-        // เจ้าหน้าที่กดบังคับสีแดง
-        badge.className = "badge high";
-        badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก";
-      } else if (densityMode === "medium") {
-        // เจ้าหน้าที่กดบังคับสีเหลือง
-        badge.className = "badge medium";
-        badge.textContent = "🟡 ความหนาแน่น: ปานกลาง";
-      } else if (densityMode === "low") {
-        // เจ้าหน้าที่กดบังคับสีเขียว
-        badge.className = "badge low";
-        badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)";
-      } else {
-        // โหมดอัตโนมัติ (ปรับเพดานตามจำนวนช่องที่เปิดจริง)
-        if (rate <= lowMax)      { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
-        else if (rate <= medMax) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
-        else                     { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
+      // คำนวณป้ายความหนาแน่นเฉพาะวันทำการปกติ (ไม่ทับป้ายปิดทำการ)
+      if (!isHolidayNow) {
+        const rate = records.filter(r => r.timestamp >= oneHourAgo).length;
+        const badge = document.getElementById("densityBadge");
+        const openCount = Math.max(1, 4 - Object.keys(disabledMap || {}).length);
+        const lowMax = openCount * 2;
+        const medMax = openCount * 4;
+
+        if (densityMode === "high") {
+          badge.className = "badge high";
+          badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก";
+        } else if (densityMode === "medium") {
+          badge.className = "badge medium";
+          badge.textContent = "🟡 ความหนาแน่น: ปานกลาง";
+        } else if (densityMode === "low") {
+          badge.className = "badge low";
+          badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)";
+        } else {
+          if (rate <= lowMax)      { badge.className = "badge low";    badge.textContent = "🟢 ความหนาแน่น: น้อย (โล่ง)"; }
+          else if (rate <= medMax) { badge.className = "badge medium"; badge.textContent = "🟡 ความหนาแน่น: ปานกลาง"; }
+          else                     { badge.className = "badge high";   badge.textContent = "🔴 ความหนาแน่น: หนาแน่นมาก"; }
+        }
       }
 
-      // การ์ดช่องบริการ 1-4: ใช้เลขคิวมากที่สุดของแต่ละช่อง
+      // อัปเดตการ์ดช่องบริการ 1-4
       const cGrid = document.getElementById("countersGrid");
       cGrid.innerHTML = "";
       for (let i = 1; i <= 4; i++) {
@@ -309,37 +739,47 @@
         const reason = isClosed ? (disabledMap[key] || "งดให้บริการชั่วคราว") : "";
 
         const div = document.createElement("div");
-        div.className = "counter-card" + (isClosed ? " closed" : "");
-        div.innerHTML = isClosed
-          ? `<div class="c-title">ช่องบริการ ${i}</div><div class="c-num">ปิด</div><div class="c-count">${reason}</div>`
-          : `<div class="c-title">ช่องบริการ ${i}</div><div class="c-num">${cRows[0] ? cRows[0].queueNo : "-"}</div><div class="c-count">สะสมวันนี้: ${cRows.length} คิว</div>`;
+        if (isHolidayNow) {
+          // ช่วงวันหยุดปีใหม่: แสดงขอบบนสีแดงอ่อน + คำว่า "ปิดทำการ" สีแดง
+          div.className = "counter-card holiday-closed";
+          div.innerHTML = `<div class="c-title">ช่องบริการ ${i}</div><div class="c-num">ปิดทำการ</div><div class="c-count">งดให้บริการช่วงวันหยุดปีใหม่</div>`;
+        } else {
+          div.className = "counter-card" + (isClosed ? " closed" : "");
+          div.innerHTML = isClosed
+            ? `<div class="c-title">ช่องบริการ ${i}</div><div class="c-num">ปิด</div><div class="c-count">${reason}</div>`
+            : `<div class="c-title">ช่องบริการ ${i}</div><div class="c-num">${cRows[0] ? cRows[0].queueNo : "-"}</div><div class="c-count">สะสมวันนี้: ${cRows.length} คิว</div>`;
+        }
         cGrid.appendChild(div);
       }
     }
 
+    // 6. ฟังก์ชันตรวจสอบเวลารีเซ็ตคิว (17:10 น.)
     function isAfterResetTime() {
       const now = new Date();
       const cutoff = new Date(now);
-      cutoff.setHours(17, 10, 0, 0); // ตั้งเวลารีเซ็ตเป็น 17:10 น.
+      cutoff.setHours(17, 10, 0, 0);
       return now >= cutoff;
     }
 
+    // 7. ฟังก์ชันดึงข้อมูลจาก Google Apps Script ทุก 5 วินาที
     function loadQueueData() {
       fetch(GAS_URL)
         .then(res => res.json())
         .then(data => {
-          const msg = (data.announcement && data.announcement.trim() !== "")
-            ? data.announcement.trim()
-            : DEFAULT_ANNOUNCEMENT;
-          const banner = document.getElementById("announceBanner");
-          if (msg) {
-            banner.textContent = "📢 ประกาศ: " + msg;
-            banner.style.display = "block";
-          } else {
-            banner.style.display = "none";
+          // แสดงประกาศจากระบบเฉพาะวันทำการปกติ (ไม่ทับประกาศวันหยุดปีใหม่)
+          if (!checkHolidayMode()) {
+            const msg = (data.announcement && data.announcement.trim() !== "")
+              ? data.announcement.trim()
+              : DEFAULT_ANNOUNCEMENT;
+            const banner = document.getElementById("announceBanner");
+            if (msg) {
+              banner.textContent = "📢 ประกาศ: " + msg;
+              banner.style.display = "block";
+            } else {
+              banner.style.display = "none";
+            }
           }
 
-          // ถ้าถึงเวลา 16:40 น. เป็นต้นไป ให้เคลียร์หน้าจอคิวเป็น 0 อัตโนมัติ
           const afterReset = isAfterResetTime();
           const recordsToShow = afterReset ? [] : (data.records || []);
           const modeToShow = afterReset ? "auto" : (data.densityOverride || "auto");
@@ -348,6 +788,8 @@
         .catch(err => console.error("โหลดข้อมูลไม่สำเร็จ:", err));
     }
 
+    // เริ่มทำงานทันทีเมื่อเปิดหน้าเว็บ และรีเฟรชข้อมูลอัตโนมัติทุก 5 วินาที
+    checkHolidayMode();
     loadQueueData();
     setInterval(loadQueueData, 5000);
   </script>
